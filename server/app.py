@@ -57,7 +57,9 @@ async def no_store(request, handler):
 async def index(request):
     s = auth.session(request)
     if s:
-        return web.Response(text=app_page(s["csrf"]), content_type="text/html")
+        response = web.Response(text=app_page(s["csrf"]), content_type="text/html")
+        auth.refresh_session_cookie(request, response, s)
+        return response
     response = web.Response(content_type="text/html")
     issued = auth.start_attempt(request, response)
     response.text = read_public("login.html").replace(

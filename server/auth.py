@@ -125,9 +125,25 @@ def client_ip(request):
 LAN_HTTP = os.environ.get("LAN_HTTP") == "1"
 
 
-def set_cookie(response, name, value, max_age):
+def set_cookie(response, name, value, max_age, samesite="Strict"):
     response.set_cookie(name, value, path="/", max_age=int(max_age), secure=not LAN_HTTP,
-                        httponly=True, samesite="Strict")
+                        httponly=True, samesite=samesite)
+
+
+def set_session_cookie(response, token, s):
+    """The session cookie, good until the session expires.
+
+    Lax, not Strict: phones unload background tabs and reload them on return, and some browsers
+    (Safari especially) treat that reload as cross-site and leave Strict cookies off, so the tab
+    showed the login page until it was closed and reopened. Lax is still safe here: every API
+    call also needs the X-CSRF-Token header, which another site can't read from our page."""
+    set_cookie(response, SESSION_COOKIE, token, (s["expiresAt"] - now_ms()) // 1000, samesite="Lax")
+
+
+def refresh_session_cookie(request, response, s):
+    """Re-send the request's (valid) session cookie with the current attributes, so cookies set
+    before a change (e.g. the old SameSite=Strict ones) are upgraded without logging in again."""
+    set_session_cookie(response, request.cookies[SESSION_COOKIE], s)
 
 
 # --- Login attempts (one per login page load) --------------------------------------------------
@@ -200,7 +216,7 @@ async def login(request):
                                "expiresAt": expires_ms, "ip": ip}
     save_sessions()
     response = web.json_response({"ok": True})
-    set_cookie(response, SESSION_COOKIE, token, (expires_ms - now_ms()) // 1000)
+    set_session_cookie(response, token, sessions[sha256(token)])
     set_cookie(response, ATTEMPT_COOKIE, "", 0)
     log("[login] session created for " + ip + ", expires " + expires.isoformat())
     return response
