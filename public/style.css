@@ -1,0 +1,226 @@
+/* One page for every screen: the KaiOS phone (240px wide, about 276px tall in the browser), a
+   laptop or a tablet. The remote picture scales to fit the height left under the TV bar. */
+* {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  background: #000;
+  color: #fff;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* TV selector: one button per TV, the current one highlighted; "0" hint on the right. */
+#bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+}
+
+#tvs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+#tvs button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #222;
+  color: #aaa;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#tvs button.current {
+  background: #fff;
+  color: #000;
+  font-weight: bold;
+}
+
+/* Connection dot before each TV name. */
+#tvs button::before {
+  content: "\25CF\00a0";
+  color: #c33;
+}
+
+#tvs button.up::before {
+  color: #2b2;
+}
+
+#bar .hint {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fc6;
+}
+
+/* KaiOS key capture box (app.js): yellow call to action when it doesn't have focus, quiet when
+   it does. Hidden on other devices. */
+#keys {
+  display: none;
+  flex: 0 0 auto;
+  height: 26px;
+  margin: 0 2px 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  background: #fc6;
+  color: #000;
+}
+
+/* No up/down spinner on the number box. */
+#keys {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+#keys::-webkit-inner-spin-button,
+#keys::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+#keys::placeholder {
+  color: #000;
+  opacity: 1;
+}
+
+#keys:focus {
+  background: #1c3a1c;
+  color: #9f9;
+  outline: none;
+}
+
+#keys:focus::placeholder {
+  color: #9f9;
+}
+
+body.t9 #keys {
+  display: block;
+}
+
+#remote {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: block;
+}
+
+/* Buttons on the picture. */
+.btn {
+  cursor: pointer;
+}
+
+.face {
+  fill: #1c1c1e;
+}
+
+.pad-centre {
+  fill: #141416;
+}
+
+.wedge {
+  fill: transparent;
+}
+
+.icon {
+  fill: none;
+  stroke: #f2f2f7;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fill-icon {
+  fill: #f2f2f7;
+}
+
+/* Press feedback (app.js adds these classes for a moment). */
+.btn.flash .face,
+.wedge.flash {
+  fill: #0a84ff;
+}
+
+.btn.fail .face,
+.wedge.fail {
+  fill: #c62828;
+}
+
+/* Key hints next to the buttons. */
+.hints text {
+  font-size: 13px;
+  font-weight: bold;
+  fill: #fc6;
+  text-anchor: start;
+}
+
+.hints text[text-anchor="end"] {
+  text-anchor: end;
+}
+
+.hints text.on-pad {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: #fc6;
+}
+
+body.touch .hint,
+body.touch .hints {
+  display: none;
+}
+
+#msg {
+  flex: 0 0 auto;
+  height: 18px;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 4px;
+  color: #fc6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bigger screens: bigger TV bar and message line. */
+@media (min-width: 400px) {
+  #tvs button {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  #bar .hint {
+    font-size: 15px;
+  }
+
+  #msg {
+    height: 24px;
+    font-size: 15px;
+    line-height: 24px;
+  }
+}

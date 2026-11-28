@@ -1,0 +1,4 @@
+pyatv==0.18.0
+# srptools 2.0 made SRPClientSession's `private` keyword-only; pyatv 0.18.0 passes it positionally
+# (pairing fails with "takes 2 positional arguments but 3 were given"). pyatv only says >=0.2.0.
+srptools==1.0.1

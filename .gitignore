@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+logs/
+# Login sessions (hashed, but still per-install state)
+server/sessions.json
+server/sessions.json.tmp
+# Paired TVs on this Mac (pairing credentials themselves are in ~/.pyatv.conf)
+tvs.json
+tvs.json.tmp
+.DS_Store

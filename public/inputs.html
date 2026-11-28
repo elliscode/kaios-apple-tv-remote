@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input test</title>
+</head>
+<body>
+<p>Input test (served only with LAN_HTTP=1). Focus a field, press keys, read the log at the bottom (newest first).</p>
+<p><label><input type="checkbox" id="prevent" checked> preventDefault on keydown</label></p>
+<p><button id="clear">Clear log</button></p>
+
+<p>1 text<br><input type="text" data-name="text"></p>
+<p>2 tel<br><input type="tel" data-name="tel"></p>
+<p>3 number<br><input type="number" data-name="number"></p>
+<p>4 password<br><input type="password" data-name="password"></p>
+<p>5 search<br><input type="search" data-name="search"></p>
+<p>6 email<br><input type="email" data-name="email"></p>
+<p>7 url<br><input type="url" data-name="url"></p>
+<p>8 text readonly<br><input type="text" readonly data-name="text readonly"></p>
+<p>9 tel readonly<br><input type="tel" readonly data-name="tel readonly"></p>
+<p>10 text inputmode=none<br><input type="text" inputmode="none" data-name="text inputmode=none"></p>
+<p>11 tel inputmode=none<br><input type="tel" inputmode="none" data-name="tel inputmode=none"></p>
+<p>12 text inputmode=numeric<br><input type="text" inputmode="numeric" data-name="text inputmode=numeric"></p>
+<p>13 text x-inputmode=digit<br><input type="text" x-inputmode="digit" data-name="text x-inputmode=digit"></p>
+<p>14 text disabled-autocorrect<br><input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-name="text no-autocorrect"></p>
+<p>15 textarea<br><textarea data-name="textarea"></textarea></p>
+<p>16 textarea readonly<br><textarea readonly data-name="textarea readonly"></textarea></p>
+<p>17 contenteditable<br><div contenteditable="true" data-name="contenteditable" style="border:1px solid">edit me</div></p>
+<p>18 div tabindex=0<br><div tabindex="0" data-name="div tabindex" style="border:1px solid">focusable div</div></p>
+<p>19 button<br><button data-name="button">button</button></p>
+<p>20 checkbox<br><input type="checkbox" data-name="checkbox"></p>
+<p>21 range<br><input type="range" data-name="range"></p>
+<p>22 select<br><select data-name="select"><option>one</option><option>two</option></select></p>
+<p>23 color<br><input type="color" data-name="color"></p>
+<p>24 hidden text (opacity 0, focus with the link)<br>
+<input type="text" id="hidden" data-name="hidden text" style="opacity:0;width:1px;height:1px">
+<a href="#" id="focushidden">focus hidden text</a></p>
+<p>25 document (click empty space to unfocus everything)</p>
+
+<pre id="log" style="white-space:pre-wrap"></pre>
+
+<script>
+(function () {
+  'use strict';
+  var log = document.getElementById('log');
+  var prevent = document.getElementById('prevent');
+  var lines = [];
+
+  function name(el) {
+    return (el && el.getAttribute && el.getAttribute('data-name')) || (el && el.tagName) || '?';
+  }
+  function add(text) {
+    lines.unshift(text);
+    if (lines.length > 60) lines.pop();
+    log.textContent = lines.join('\n');
+  }
+  function val(el) {
+    if (!el) return '';
+    if ('value' in el && typeof el.value === 'string') return ' value=' + JSON.stringify(el.value);
+    if (el.isContentEditable) return ' text=' + JSON.stringify(el.textContent);
+    return '';
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (prevent.checked && t !== prevent) e.preventDefault();
+    add('keydown [' + name(t) + '] key=' + JSON.stringify(e.key) + ' code=' + e.code +
+      ' keyCode=' + e.keyCode + ' repeat=' + e.repeat + ' prevented=' + e.defaultPrevented + val(t));
+  }, true);
+  document.addEventListener('keypress', function (e) {
+    add('keypress [' + name(e.target) + '] key=' + JSON.stringify(e.key) + ' charCode=' + e.charCode);
+  }, true);
+  document.addEventListener('keyup', function (e) {
+    add('keyup [' + name(e.target) + '] key=' + JSON.stringify(e.key) + val(e.target));
+  }, true);
+  document.addEventListener('beforeinput', function (e) {
+    add('beforeinput [' + name(e.target) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data));
+  }, true);
+  document.addEventListener('input', function (e) {
+    add('input [' + name(e.target) + '] type=' + e.inputType + ' data=' + JSON.stringify(e.data) + val(e.target));
+  }, true);
+  document.addEventListener('compositionstart', function (e) {
+    add('compositionstart [' + name(e.target) + '] data=' + JSON.stringify(e.data));
+  }, true);
+  document.addEventListener('compositionend', function (e) {
+    add('compositionend [' + name(e.target) + '] data=' + JSON.stringify(e.data));
+  }, true);
+  document.addEventListener('focus', function (e) {
+    add('focus [' + name(e.target) + ']');
+  }, true);
+  document.addEventListener('blur', function (e) {
+    add('blur [' + name(e.target) + ']');
+  }, true);
+
+  document.getElementById('clear').addEventListener('click', function () {
+    lines = [];
+    log.textContent = '';
+  });
+  document.getElementById('focushidden').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('hidden').focus();
+  });
+  add('ready, UA: ' + navigator.userAgent);
+})();
+</script>
+</body>
+</html>
