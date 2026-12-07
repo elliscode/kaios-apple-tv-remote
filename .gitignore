@@ -8,3 +8,5 @@ server/sessions.json.tmp
 tvs.json
 tvs.json.tmp
 .DS_Store
+# IR blaster Wi-Fi password
+arduino/ir-blaster/secrets.h

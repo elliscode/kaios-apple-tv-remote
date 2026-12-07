@@ -24,6 +24,8 @@ from pyatv.const import InputAction, PowerState
 from pyatv.interface import DeviceListener
 from pyatv.storage.file_storage import FileStorage
 
+from server.ir import Blaster
+
 ROOT = Path(__file__).resolve().parent.parent
 TVS_FILE = Path(os.environ.get("TVS_FILE", ROOT / "tvs.json"))
 STORAGE_FILE = os.environ.get("PYATV_STORAGE", str(Path.home() / ".pyatv.conf"))
@@ -50,7 +52,7 @@ class NotConnected(Exception):
 
 
 def load_entries():
-    """tvs.json: [{"id", "name", "address"}]. Missing file = no TVs yet."""
+    """tvs.json: [{"id", "name", "address", optional "ir"}]. Missing file = no TVs yet."""
     try:
         entries = json.loads(TVS_FILE.read_text())
     except FileNotFoundError:
@@ -69,6 +71,8 @@ class TV(DeviceListener):
         self.id = entry["id"]
         self.name = entry.get("name") or self.id
         self.address = entry.get("address")
+        ir = entry.get("ir")
+        self.ir = Blaster(ir) if isinstance(ir, dict) and ir.get("url") and ir.get("token") else None
         self.atv = None
         self.error = "not connected yet"
         self._storage = storage
@@ -84,7 +88,7 @@ class TV(DeviceListener):
 
     def status(self):
         return {"id": self.id, "name": self.name, "connected": self.connected,
-                "error": None if self.connected else self.error}
+                "error": None if self.connected else self.error, "ir": self.ir is not None}
 
     # --- connecting ----------------------------------------------------------------------------
 
@@ -190,6 +194,11 @@ class TV(DeviceListener):
             raise ValueError("unknown key " + repr(key))
         if action is not None and action not in ACTIONS:
             raise ValueError("unknown action " + repr(action))
+        if self.ir and self.ir.handles(key):
+            # This TV ignores CEC volume, so the IR blaster sends it (and a real mute) instead.
+            # It doesn't need the Apple TV, so it works even while that's disconnected.
+            await self.ir.press(key)
+            return
         atv = await self.ensure_connected()
         async with self._lock:
             try:
@@ -240,6 +249,8 @@ class TV(DeviceListener):
 
     async def close(self):
         self._closing = True
+        if self.ir:
+            await self.ir.close()
         if self._retry:
             self._retry.cancel()
         if self._task:
