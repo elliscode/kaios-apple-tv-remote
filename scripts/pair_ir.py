@@ -22,7 +22,8 @@ def call(method, url, body=None, token=None):
     headers = {"X-Blaster": "1", "Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
-    data = json.dumps(body).encode() if body is not None else b"" if method == "POST" else None
+    # Compact JSON: the firmware looks for the exact text "token":true (no space).
+    data = json.dumps(body, separators=(",", ":")).encode() if body is not None else b"" if method == "POST" else None
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=10) as r:

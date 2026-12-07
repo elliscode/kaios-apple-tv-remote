@@ -9,9 +9,17 @@
 
   input.focus();
 
+  // Enter submits; so does typing the 8th digit, because touch keyboards often have no Enter.
   input.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
+    submit();
+  });
+  input.addEventListener('input', function () {
+    if (input.value.replace(/\D/g, '').length === 8) submit();
+  });
+
+  function submit() {
     var code = input.value.replace(/\D/g, '');
     if (code.length !== 8) {
       status.textContent = 'Enter all 8 digits';
@@ -35,5 +43,5 @@
       status.textContent = (xhr.response && xhr.response.error) || 'Login failed (' + xhr.status + ')';
     };
     xhr.send(JSON.stringify({ code: code }));
-  });
+  }
 })();
