@@ -1,6 +1,6 @@
 # IR blaster firmware (Arduino Uno R4 WiFi)
 
-Sends Samsung TV IR codes when asked over HTTP. It has its own web page (a remote for whatever buttons it knows) and an API that the Apple TV remote server uses for the Living Room's volume.
+Sends Samsung TV IR codes when asked over HTTP. It has its own web page (a copy of the TV's remote) and an API that the Apple TV remote server uses for the Living Room's volume.
 
 Hardware: a Grove IR emitter on **D3**. A Grove IR receiver on **D2** comes later, for learning codes.
 
@@ -50,7 +50,13 @@ Errors are `{"error": "..."}` with 400 / 401 / 403 / 404 / 405 / 429 / 500.
 
 ## Buttons
 
-`BUTTONS` in `ir-blaster.ino` is the single list. The page and `/api/buttons` are built from it. Today it has `vol_up`, `vol_down` and `mute` (Samsung32, address `0x07`). Learned codes go there once the receiver arrives.
+`BUTTONS` in `ir-blaster.ino` lists every button and its code: all 44 keys of the Samsung BN59-01315A remote (Samsung32, address `0x07`), learned from the remote itself. The raw recording is `codes/Samsung_BN59-01315A.json`. `/api/buttons` is built from that list.
+
+The page (`page.h`) draws the remote in HTML and CSS, laid out like the real one. Each key names its button with `data-id`, so a new button needs both an entry in `BUTTONS` and a place on the page; a key whose id the API doesn't list is greyed out. Volume, channel, the arrow keys, rewind and fast-forward repeat while held. The other keys send once per tap.
+
+Keyboard keys on the page: arrows and Enter for the d-pad and Select, `+`/`-` volume, `m` mute, PageUp/PageDown channel, digits, `p` power, `s` source, `h` home, `g` guide, `i` info, `r`/Esc return, `x` exit, space pause, `,`/`.` rewind and fast-forward. (The arrow keys used to change the volume. They now move the TV's cursor.)
+
+The Apple TV remote server uses `vol_up`, `vol_down` and `mute`, so keep those ids.
 
 ## Hooking it to the Apple TV remote server
 

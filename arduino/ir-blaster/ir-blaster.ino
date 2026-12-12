@@ -24,13 +24,59 @@
 #endif
 
 // --- Buttons ---------------------------------------------------------------------------------
-// Everything the page and the API offer. When the receiver arrives, learned codes go here.
+// Everything the API offers. The codes were learned from the BN59-01315A remote (Samsung32,
+// address 0x07); the recording is codes/Samsung_BN59-01315A.json. The page lays the buttons out
+// like that remote, matching them by id, so a new id here also needs a place in page.h.
+// vol_up, vol_down and mute are used by the Apple TV remote server (server/ir.py): keep those ids.
 
+#define SAMSUNG(cmd) PROTO_SAMSUNG, 0x07, cmd
+#define NO_KEYS "[]"
 
 const Button BUTTONS[] = {
-  {"vol_up",   "Vol +", "[\"ArrowUp\",\"+\",\"=\"]",  PROTO_SAMSUNG, 0x07, 0x07, display::ICON_UP},
-  {"vol_down", "Vol −", "[\"ArrowDown\",\"-\",\"_\"]", PROTO_SAMSUNG, 0x07, 0x0B, display::ICON_DOWN},
-  {"mute",     "Mute",  "[\"m\",\"M\"]",              PROTO_SAMSUNG, 0x07, 0x0F, display::ICON_MUTE},
+  {"power",    "Power",       "[\"p\",\"P\"]",            SAMSUNG(0xE6), nullptr},
+  {"source",   "Source",      "[\"s\",\"S\"]",            SAMSUNG(0x01), nullptr},
+  {"num_1",    "1",           "[\"1\"]",                  SAMSUNG(0x04), nullptr},
+  {"num_2",    "2",           "[\"2\"]",                  SAMSUNG(0x05), nullptr},
+  {"num_3",    "3",           "[\"3\"]",                  SAMSUNG(0x06), nullptr},
+  {"num_4",    "4",           "[\"4\"]",                  SAMSUNG(0x08), nullptr},
+  {"num_5",    "5",           "[\"5\"]",                  SAMSUNG(0x09), nullptr},
+  {"num_6",    "6",           "[\"6\"]",                  SAMSUNG(0x0A), nullptr},
+  {"num_7",    "7",           "[\"7\"]",                  SAMSUNG(0x0C), nullptr},
+  {"num_8",    "8",           "[\"8\"]",                  SAMSUNG(0x0D), nullptr},
+  {"num_9",    "9",           "[\"9\"]",                  SAMSUNG(0x0E), nullptr},
+  {"num_0",    "0",           "[\"0\"]",                  SAMSUNG(0x11), nullptr},
+  {"dash",     "–",           NO_KEYS,                    SAMSUNG(0x23), nullptr},
+  {"pre_ch",   "Pre-Ch",      NO_KEYS,                    SAMSUNG(0x13), nullptr},
+  {"vol_up",   "Vol +",       "[\"+\",\"=\"]",            SAMSUNG(0x07), display::ICON_UP},
+  {"vol_down", "Vol −",       "[\"-\",\"_\"]",            SAMSUNG(0x0B), display::ICON_DOWN},
+  {"mute",     "Mute",        "[\"m\",\"M\"]",            SAMSUNG(0x0F), display::ICON_MUTE},
+  {"ch_list",  "Ch list",     NO_KEYS,                    SAMSUNG(0x6B), nullptr},
+  {"ch_up",    "Ch up",       "[\"PageUp\"]",             SAMSUNG(0x12), display::ICON_UP},
+  {"ch_down",  "Ch down",     "[\"PageDown\"]",           SAMSUNG(0x10), display::ICON_DOWN},
+  {"netflix",  "Netflix",     NO_KEYS,                    SAMSUNG(0xF3), nullptr},
+  {"home",     "Home",        "[\"h\",\"H\"]",            SAMSUNG(0x79), nullptr},
+  {"prime",    "Prime Video", NO_KEYS,                    SAMSUNG(0xF4), nullptr},
+  {"hulu",     "Hulu",        NO_KEYS,                    SAMSUNG(0xBB), nullptr},
+  {"guide",    "Guide",       "[\"g\",\"G\"]",            SAMSUNG(0x4F), nullptr},
+  {"up",       "Up",          "[\"ArrowUp\"]",            SAMSUNG(0x60), display::ICON_UP},
+  {"down",     "Down",        "[\"ArrowDown\"]",          SAMSUNG(0x61), display::ICON_DOWN},
+  {"left",     "Left",        "[\"ArrowLeft\"]",          SAMSUNG(0x65), nullptr},
+  {"right",    "Right",       "[\"ArrowRight\"]",         SAMSUNG(0x62), nullptr},
+  {"select",   "Select",      "[\"Enter\"]",              SAMSUNG(0x68), nullptr},
+  {"return",   "Return",      "[\"r\",\"R\",\"Escape\"]", SAMSUNG(0x58), nullptr},
+  {"exit",     "Exit",        "[\"x\",\"X\"]",            SAMSUNG(0x2D), nullptr},
+  {"red",      "A (red)",     NO_KEYS,                    SAMSUNG(0x6C), nullptr},
+  {"green",    "B (green)",   NO_KEYS,                    SAMSUNG(0x14), nullptr},
+  {"yellow",   "C (yellow)",  NO_KEYS,                    SAMSUNG(0x15), nullptr},
+  {"blue",     "D (blue)",    NO_KEYS,                    SAMSUNG(0x16), nullptr},
+  {"settings", "Settings",    NO_KEYS,                    SAMSUNG(0x1A), nullptr},
+  {"info",     "Info",        "[\"i\",\"I\"]",            SAMSUNG(0x1F), nullptr},
+  {"cc",       "CC/VD",       NO_KEYS,                    SAMSUNG(0x25), nullptr},
+  {"stop",     "Stop",        NO_KEYS,                    SAMSUNG(0x46), nullptr},
+  {"rewind",   "Rewind",      "[\",\",\"<\"]",            SAMSUNG(0x45), nullptr},
+  {"play",     "Play",        NO_KEYS,                    SAMSUNG(0x47), nullptr},
+  {"pause",    "Pause",       "[\" \"]",                  SAMSUNG(0x4A), nullptr},
+  {"ff",       "Fast forward", "[\".\",\">\"]",           SAMSUNG(0x48), nullptr},
 };
 const size_t BUTTON_COUNT = sizeof BUTTONS / sizeof BUTTONS[0];
 
@@ -38,7 +84,7 @@ void sendButton(const Button &b) {
   switch (b.protocol) {
     case PROTO_SAMSUNG: IrSender.sendSamsung(b.address, b.command, 0); break;
   }
-  display::flash(b.icon);
+  display::flash(b.icon ? b.icon : display::ICON_DOT);
   Serial.print("sent ");
   Serial.println(b.id);
 }
@@ -322,14 +368,15 @@ void login(WiFiClient &c, const Request &r, IPAddress ip) {
 }
 
 void listButtons(WiFiClient &c) {
-  static char body[2048];
+  static char body[4096];  // the 44 buttons need about 2 KB
   size_t n = snprintf(body, sizeof body, "{\"buttons\":[");
   for (size_t i = 0; i < BUTTON_COUNT && n < sizeof body; i++) {
     const Button &b = BUTTONS[i];
     n += snprintf(body + n, sizeof body - n, "%s{\"id\":\"%s\",\"label\":\"%s\",\"keys\":%s}",
                   i ? "," : "", b.id, b.label, b.keysJson);
   }
-  if (n < sizeof body) snprintf(body + n, sizeof body - n, "]}");
+  if (n + 3 > sizeof body) return error(c, 500, "Button list too long for its buffer");
+  snprintf(body + n, sizeof body - n, "]}");
   json(c, 200, body);
 }
 
