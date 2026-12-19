@@ -43,7 +43,7 @@ Authenticate with the `irb_session` cookie (the page) or `Authorization: Bearer 
 | `POST /api/login/start` | none | shows a new code on the matrix |
 | `POST /api/login` `{"code":"12345678"}` | none | sets the cookie. Add `"token":true` to also get `{"token": "..."}` in the body |
 | `POST /api/logout` | yes | ends this session |
-| `GET /api/buttons` | yes | `{"buttons":[{"id","label","keys"}]}` |
+| `GET /api/buttons` | yes | `{"buttons":[{"id","label"}]}` |
 | `POST /api/press/<id>` | yes | 204, after sending the IR code |
 
 Errors are `{"error": "..."}` with 400 / 401 / 403 / 404 / 405 / 429 / 500.
@@ -54,7 +54,7 @@ Errors are `{"error": "..."}` with 400 / 401 / 403 / 404 / 405 / 429 / 500.
 
 The page (`page.h`) draws the remote in HTML and CSS, laid out like the real one. Each key names its button with `data-id`, so a new button needs both an entry in `BUTTONS` and a place on the page; a key whose id the API doesn't list is greyed out. Volume, channel, the arrow keys, rewind and fast-forward repeat while held. The other keys send once per tap.
 
-Keyboard keys on the page: arrows and Enter for the d-pad and Select, `+`/`-` volume, `m` mute, PageUp/PageDown channel, digits, `p` power, `s` source, `h` home, `g` guide, `i` info, `r`/Esc return, `x` exit, space pause, `,`/`.` rewind and fast-forward. (The arrow keys used to change the volume. They now move the TV's cursor.)
+The page has no keyboard shortcuts: on a KaiOS phone the digit keys zoom the page, and there are too many buttons to map onto a T9 keypad. Tap or click the buttons instead.
 
 The Apple TV remote server uses `vol_up`, `vol_down` and `mute`, so keep those ids.
 

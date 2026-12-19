@@ -7,7 +7,6 @@ enum Protocol : uint8_t { PROTO_SAMSUNG };
 struct Button {
   const char *id;        // used in the API: POST /api/press/<id>
   const char *label;     // shown on the page
-  const char *keysJson;  // keyboard keys (KeyboardEvent.key) that press it on the page
   Protocol protocol;
   uint16_t address;
   uint8_t command;

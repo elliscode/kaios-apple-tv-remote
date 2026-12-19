@@ -14,8 +14,9 @@
 <div id="bar"><div id="tvs"></div><span class="hint" data-hint="next"></span></div>
 <!-- KaiOS only: the browser keeps 0, 1, 2, 3, 5 and # for itself (zoom, back, menu ...) unless a
      text box has focus. While this box is focused, every key goes to the remote instead. A number
-     box, because in a tel/text box * opens the symbol picker and # switches the input mode. -->
-<input id="keys" type="number" autocomplete="off" placeholder="Click here to control the remote">
+     box, because in a tel/text box * opens the symbol picker and # switches the input mode.
+     x-inputmode="no-voice" keeps the custom keyboard app from starting voice entry. -->
+<input id="keys" type="number" x-inputmode="no-voice" autocomplete="off" placeholder="Click here to control the remote">
 <!-- The silver Siri Remote (2nd/3rd generation), drawn to its real layout. Every element with
      data-key is a button: tap/click it, or press the key shown next to it (app.js HINTS). -->
 <svg id="remote" viewBox="0 0 200 300" preserveAspectRatio="xMidYMin meet">

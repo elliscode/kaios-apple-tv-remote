@@ -252,7 +252,6 @@ $('logout').onclick = function () {
 };
 
 // --- remote ---
-var keys = {};     // keyboard key -> button id
 var byId = {};     // button id -> its element on the page
 
 function press(id) {
@@ -299,27 +298,16 @@ function wire() {
 function load() {
   api('GET', '/api/buttons').then(function (data) {
     wire();
-    keys = {};
     var known = {};
     data.buttons.forEach(function (b) {
       known[b.id] = true;
       if (byId[b.id]) { byId[b.id].title = b.label; byId[b.id].setAttribute('aria-label', b.label); }
-      (b.keys || []).forEach(function (k) { keys[k] = b.id; });
     });
     Object.keys(byId).forEach(function (id) { byId[id].disabled = !known[id]; });
     $('remote').classList.remove('hidden');
     $('logout').classList.remove('hidden');
   }).catch(function (e) { if (e.message !== 'Not logged in') say(e.message); });
 }
-
-document.addEventListener('keydown', function (e) {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  var id = keys[e.key];
-  if (!$('remote').classList.contains('hidden') && id && byId[id] && !byId[id].disabled) {
-    e.preventDefault();
-    press(id);
-  }
-});
 
 load();
 </script>

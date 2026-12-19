@@ -2,7 +2,8 @@
 // XHR only (no fetch), ES5-style syntax, no build step.
 //
 // Three kinds of device, one page:
-// - KaiOS (T9 keypad): keys below, and the picture shows the keypad digit next to each button.
+// - KaiOS (T9 keypad): keys below, and the picture shows the keypad digit next to each button,
+//   but only while the #keys box has focus. Without it, keys are left to the KaiOS browser.
 // - Laptop/keyboard: arrows, Enter, Esc ... and the picture shows those keys instead.
 // - Touch screen: no hints, just tap the buttons on the picture. (If a key is pressed on a touch
 //   device, e.g. an iPad keyboard, the keyboard hints appear.)
@@ -17,6 +18,7 @@
   var bar = document.getElementById('tvs');
   var remote = document.getElementById('remote');
   var msg = document.getElementById('msg');
+  var keys = document.getElementById('keys');
 
   var csrfMeta = document.querySelector('meta[name="csrf"]');
   var CSRF = csrfMeta ? csrfMeta.getAttribute('content') : '';
@@ -73,10 +75,19 @@
   var lastKeyAt = 0;
   var msgTimer = null;
 
+  // On KaiOS the keys only work while the #keys box has focus, so the hints only show then.
+  function keysActive() {
+    return mode !== 't9' || document.activeElement === keys;
+  }
+
   function setMode(m) {
     mode = m;
     document.body.className = m;
-    var hints = HINTS[m] || {};
+    renderHints(keysActive());
+  }
+
+  function renderHints(on) {
+    var hints = on ? (HINTS[mode] || {}) : {};
     var els = document.querySelectorAll('[data-hint]');
     for (var i = 0; i < els.length; i++) {
       els[i].textContent = hints[els[i].getAttribute('data-hint')] || '';
@@ -209,6 +220,9 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // On KaiOS, leave every key to the browser (zoom, back, its own volume ...) unless the
+    // #keys box has focus.
+    if (!keysActive()) return;
     // One handler for every key the remote uses, and all of them are blocked: arrows would scroll
     // or move the KaiOS cursor, Backspace would leave the page, the side volume keys would change
     // the phone's own volume, and in the KaiOS key box the digit would be typed into it (so the
@@ -222,17 +236,18 @@
   // reach the keydown handler above. After leaving it, the user clicks it again ("Click here ...").
   // The box itself stays empty: only its placeholder text changes.
 
-  var keys = document.getElementById('keys');
   var IDLE_TEXT = 'Click here to control the remote';
   var ACTIVE_TEXT = 'Remote active: use the keypad';
 
   keys.addEventListener('focus', function () {
     keys.placeholder = ACTIVE_TEXT;
     keys.value = '';
+    renderHints(true);
   });
   keys.addEventListener('blur', function () {
     keys.placeholder = IDLE_TEXT;
     keys.value = '';
+    renderHints(mode !== 't9');
   });
   // Backup for keys the browser types without a usable keydown (e.key "Unidentified"): read the
   // new characters, send them, and empty the box.
